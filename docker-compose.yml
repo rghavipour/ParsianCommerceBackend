@@ -1,0 +1,24 @@
+services:
+  db:
+    image: ${DOCKER_REGISTRY:-docker.arvancloud.ir/library}/postgres:17-alpine
+    container_name: parsian_db
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${DB_FORWARD_PORT:-5433}:5432"
+    environment:
+      POSTGRES_DB: ${DB_DATABASE:-parsian}
+      POSTGRES_USER: ${DB_USERNAME:-parsian}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-secret}
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=C.UTF-8"
+    volumes:
+      - parsian-postgres-data:/var/lib/postgresql/data
+      - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-parsian} -d ${DB_DATABASE:-parsian}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+volumes:
+  parsian-postgres-data:
