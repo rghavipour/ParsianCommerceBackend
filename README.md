@@ -35,3 +35,11 @@ php artisan serve
 - UI: `http://localhost:8000/docs/api`
 - OpenAPI JSON: `http://localhost:8000/docs/api.json`
 - Health Check: `GET http://localhost:8000/api/v1/health`
+
+## پنل مدیریت (Filament Admin Module)
+پنل ادمین به‌صورت ماژول جداگانه (`app/Providers/Filament/AdminPanelProvider.php` و فضای نام `App\Filament`) روی مسیر زیر فعال است:
+- آدرس پنل: `http://localhost:8000/admin`
+- ساخت کاربر ادمین اولیه در محیط توسعه:
+```bash
+php artisan make:filament-user
+```
