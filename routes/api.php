@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Controllers\Api\V1\Cart\CartController;
+use App\Http\Controllers\Api\V1\Cart\CartItemController;
+use App\Http\Controllers\Api\V1\Cart\CartMergeController;
 use App\Http\Controllers\Api\V1\Catalog\CategoryController;
 use App\Http\Controllers\Api\V1\Catalog\ProductController;
 use App\Http\Controllers\Api\V1\Catalog\UnitController;
@@ -29,4 +32,23 @@ Route::middleware('throttle:api-public')->name('api.v1.catalog.')->group(functio
     Route::get('/products', [ProductController::class, 'index'])->name('products.index');
     Route::get('/products/{slug}', [ProductController::class, 'show'])->name('products.show');
     Route::get('/units', [UnitController::class, 'index'])->name('units.index');
+});
+
+// 5.4 Inquiry Cart
+Route::prefix('cart')->name('api.v1.cart.')->group(function (): void {
+    Route::middleware('throttle:api-public')->group(function (): void {
+        Route::get('/', [CartController::class, 'show'])->name('show');
+        Route::delete('/', [CartController::class, 'destroy'])->name('destroy');
+        Route::post('/items', [CartItemController::class, 'store'])->name('items.store');
+        Route::patch('/items/{item}', [CartItemController::class, 'update'])
+            ->whereNumber('item')
+            ->name('items.update');
+        Route::delete('/items/{item}', [CartItemController::class, 'destroy'])
+            ->whereNumber('item')
+            ->name('items.destroy');
+    });
+
+    Route::post('/merge', CartMergeController::class)
+        ->middleware(['auth:sanctum', 'throttle:api-authenticated'])
+        ->name('merge');
 });
