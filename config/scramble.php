@@ -1,6 +1,8 @@
 <?php
 
 use Dedoc\Scramble\Http\Middleware\RestrictedDocsAccess;
+use Dedoc\Scramble\OpenApiVersion;
+use Dedoc\Scramble\SecurityDocumentation\MiddlewareAuthSecurityStrategy;
 
 return [
     /*
@@ -44,7 +46,7 @@ return [
     /*
      * OpenAPI version of the resulting document.
      */
-    'openapi_version' => \Dedoc\Scramble\OpenApiVersion::V3_1,
+    'openapi_version' => OpenApiVersion::V3_1,
 
     'info' => [
         /*
@@ -55,11 +57,11 @@ return [
         /*
          * Description rendered on the home page of the API documentation (`/docs/api`).
          */
-        'description' => 'مستندات رسمی REST API سامانه سفارش‌گیری و فروش استعلامی قطعات صنعتی و خودرویی پارسیان (Parsian Commerce Backend).',
+        'description' => 'Official REST API documentation for the Parsian Industrial & Automotive Fasteners Commerce Platform (inquiry-based ordering, manual quotations, bank receipt auditing, and shipment tracking).',
     ],
 
     'ui' => [
-        'title' => 'مستندات API سامانه پارسیان | Parsian Commerce API',
+        'title' => 'Parsian Commerce API Documentation',
     ],
 
     /*
@@ -199,6 +201,5 @@ return [
      *     ],
      * ],
      */
-    // 'security_strategy' => \Dedoc\Scramble\SecurityDocumentation\MiddlewareAuthSecurityStrategy::class,
-    'security_strategy' => null,
+    'security_strategy' => MiddlewareAuthSecurityStrategy::class,
 ];
