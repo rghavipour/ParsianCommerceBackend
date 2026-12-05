@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Controllers\Api\V1\Catalog\CategoryController;
+use App\Http\Controllers\Api\V1\Catalog\ProductController;
+use App\Http\Controllers\Api\V1\Catalog\UnitController;
 use App\Http\Controllers\Api\V1\Geography\ProvinceController;
 use App\Http\Controllers\Api\V1\HealthController;
 use Illuminate\Http\Request;
@@ -17,4 +20,13 @@ Route::middleware('throttle:api-public')->prefix('provinces')->name('api.v1.geog
     Route::get('/{province}/cities', [ProvinceController::class, 'cities'])
         ->whereNumber('province')
         ->name('provinces.cities');
+});
+
+// 5.3 Public Catalog
+Route::middleware('throttle:api-public')->name('api.v1.catalog.')->group(function (): void {
+    Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
+    Route::get('/categories/{slug}', [CategoryController::class, 'show'])->name('categories.show');
+    Route::get('/products', [ProductController::class, 'index'])->name('products.index');
+    Route::get('/products/{slug}', [ProductController::class, 'show'])->name('products.show');
+    Route::get('/units', [UnitController::class, 'index'])->name('units.index');
 });
