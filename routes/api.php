@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Controllers\Api\V1\Auth\AuthController;
+use App\Http\Controllers\Api\V1\Auth\MeController;
+use App\Http\Controllers\Api\V1\Auth\OtpController;
 use App\Http\Controllers\Api\V1\Cart\CartController;
 use App\Http\Controllers\Api\V1\Cart\CartItemController;
 use App\Http\Controllers\Api\V1\Cart\CartMergeController;
@@ -8,14 +11,29 @@ use App\Http\Controllers\Api\V1\Catalog\ProductController;
 use App\Http\Controllers\Api\V1\Catalog\UnitController;
 use App\Http\Controllers\Api\V1\Geography\ProvinceController;
 use App\Http\Controllers\Api\V1\HealthController;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/health', HealthController::class)->name('api.v1.health');
 
-Route::get('/user', function (Request $request) {
-    return $request->user();
-})->middleware('auth:sanctum');
+// 5.1 Auth & Me
+Route::prefix('auth')->name('api.v1.auth.')->group(function (): void {
+    Route::post('/otp/request', [OtpController::class, 'request'])
+        ->middleware('throttle:otp-request')
+        ->name('otp.request');
+
+    Route::post('/otp/verify', [OtpController::class, 'verify'])
+        ->middleware('throttle:api-public')
+        ->name('otp.verify');
+
+    Route::post('/logout', [AuthController::class, 'logout'])
+        ->middleware(['auth:sanctum', 'throttle:api-authenticated'])
+        ->name('logout');
+});
+
+Route::middleware(['auth:sanctum', 'throttle:api-authenticated'])->group(function (): void {
+    Route::get('/me', [MeController::class, 'show'])->name('api.v1.me.show');
+    Route::patch('/me', [MeController::class, 'update'])->name('api.v1.me.update');
+});
 
 // 5.2 Geography (Public)
 Route::middleware('throttle:api-public')->prefix('provinces')->name('api.v1.geography.')->group(function (): void {
